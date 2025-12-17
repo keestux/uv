@@ -207,7 +207,7 @@ async def download_files(
     urls: Set[Tuple[str, Optional[str]]], target: Path, max_concurrent: int
 ):
     """Download files with a limit on concurrent downloads using httpx."""
-    async with httpx.AsyncClient(follow_redirects=True) as client:
+    async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:
         progress_bar = tqdm(total=len(urls), desc="Downloading", unit="file")
         sem = asyncio.Semaphore(max_concurrent)
         errors: List[Tuple[str, str]] = []  # To collect errors
