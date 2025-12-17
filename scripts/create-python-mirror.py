@@ -115,6 +115,7 @@ def filter_metadata(
     arch: Optional[str],
     os: Optional[str],
     version: Optional[re.Pattern],
+    skip_prereleases: Optional[bool],
 ) -> List[Dict]:
     """Filter the metadata based on name, architecture, and OS, ensuring unique URLs."""
     filtered = [
@@ -124,6 +125,7 @@ def filter_metadata(
         and (not arch or check_arch(entry["arch"], arch))
         and (not os or entry["os"] == os)
         and (not version or match_version(entry, version))
+        and (not skip_prereleases or entry["prerelease"] == "")
     ]
     # Use a set to ensure unique URLs
     unique_urls = set()
@@ -257,6 +259,9 @@ def parse_arguments():
         default=SELF_DIR / "mirror",
         help="Directory to store the downloaded files.",
     )
+    parser.add_argument(
+        "--skip-prereleases", action="store_true", help="Skip prereleases."
+    )
     return parser.parse_args()
 
 
@@ -272,7 +277,7 @@ def main():
 
     version = re.compile(args.version) if args.version else None
     filtered_metadata = filter_metadata(
-        metadata, args.name, args.arch, args.os, version
+        metadata, args.name, args.arch, args.os, version, args.skip_prereleases
     )
     urls = {(entry["url"], entry["sha256"]) for entry in filtered_metadata}
 
