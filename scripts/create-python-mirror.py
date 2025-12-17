@@ -116,6 +116,7 @@ def filter_metadata(
     os: Optional[str],
     version: Optional[re.Pattern],
     skip_prereleases: Optional[bool],
+    build: Optional[str],
 ) -> List[Dict]:
     """Filter the metadata based on name, architecture, and OS, ensuring unique URLs."""
     filtered = [
@@ -126,6 +127,7 @@ def filter_metadata(
         and (not os or entry["os"] == os)
         and (not version or match_version(entry, version))
         and (not skip_prereleases or entry["prerelease"] == "")
+        and (not build or entry["build"] == build)
     ]
     # Use a set to ensure unique URLs
     unique_urls = set()
@@ -262,6 +264,7 @@ def parse_arguments():
     parser.add_argument(
         "--skip-prereleases", action="store_true", help="Skip prereleases."
     )
+    parser.add_argument("--build", help="Only mirror from this build (e..g. 20251209).")
     return parser.parse_args()
 
 
@@ -277,7 +280,13 @@ def main():
 
     version = re.compile(args.version) if args.version else None
     filtered_metadata = filter_metadata(
-        metadata, args.name, args.arch, args.os, version, args.skip_prereleases
+        metadata,
+        args.name,
+        args.arch,
+        args.os,
+        version,
+        args.skip_prereleases,
+        args.build,
     )
     urls = {(entry["url"], entry["sha256"]) for entry in filtered_metadata}
 
